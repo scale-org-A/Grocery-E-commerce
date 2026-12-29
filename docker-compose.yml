@@ -1,0 +1,97 @@
+version: '3.8'
+
+services:
+  discovery-service:
+    container_name: discovery-service
+    build:
+      context: ./DiscoveryService
+      dockerfile: Dockerfile
+    image: jerrettg/grocery-e-commerce-discovery-service:latest
+    ports:
+      - "8761:8761"
+
+  frontend-web:
+    container_name: frontend-web
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: jerrettg/grocery-e-commerce-frontend-web:latest
+    ports:
+      - "8080:8080"
+    depends_on:
+      - api-gateway
+      - zipkin
+      - product-service
+      - stripe
+      - cart-service
+      - customer-profile-service
+      - order-service
+
+  product-service:
+    container_name: product-service
+    build:
+      context: ./Product-Service
+      dockerfile: Dockerfile
+    image: jerrettg/grocery-e-commerce-product-service:latest
+    ports:
+      - "8080:8080"
+    depends_on:
+      - zipkin
+
+  customer-profile-service:
+    container_name: customer-profile-service
+    build:
+      context: ./CustomerProfile-Service
+      dockerfile: Dockerfile
+    image: jerrettg/grocery-e-commerce-customer-profile-service:latest
+    ports:
+      - "8080:8080"
+    depends_on:
+      - zipkin
+
+  cart-service:
+    container_name: cart-service
+    build:
+      context: ./Cart-Service
+      dockerfile: Dockerfile
+    image: jerrettg/grocery-e-commerce-cart-service:latest
+    ports:
+      - "8080:8080"
+    depends_on:
+      - zipkin
+
+  order-service:
+    container_name: order-service
+    build:
+      context: ./Order-Service
+      dockerfile: Dockerfile
+    image: jerrettg/grocery-e-commerce-order-service:latest
+    ports:
+      - "8080:8080"
+    depends_on:
+      - zipkin
+
+
+  api-gateway:
+    container_name: api-gateway
+    build:
+      context: ./Api-Gateway
+      dockerfile: Dockerfile
+    image: jerrettg/grocery-e-commerce-api-gateway:latest
+    ports:
+      - "8080:8080"
+    depends_on:
+      - zipkin
+
+
+  zipkin:
+    container_name: zipkin
+    image: openzipkin/zipkin
+    ports:
+      - "9411:9411"
+
+  stripe:
+    container_name: stripe
+    image: stripe/stripe-cli
+    ports:
+      - "8086:8086"
